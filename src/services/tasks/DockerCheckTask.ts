@@ -1,0 +1,52 @@
+import { exec } from 'child_process';
+
+import * as vscode from 'vscode';
+
+import { Task } from './Task';
+import { OutputChannel } from '../../delegates/vscode/OutputChannel';
+import { VsCodeWindow } from '../../delegates/VsCodeWindow';
+
+export class DockerCheckTask implements Task {
+
+    private readonly outputChannel: OutputChannel;
+    private readonly window: VsCodeWindow;
+
+    constructor(outputChannel: OutputChannel, window: VsCodeWindow) {
+        this.outputChannel = outputChannel;
+        this.window = window;
+    }
+
+    shouldRun(): boolean {
+        return true;
+    }
+
+    run(): void {
+        exec(
+            'docker info',
+            (
+                error,
+                stdout,
+                stderr
+            ) => {
+
+                if (error) {
+                    const msg: string = 'Docker is not installed or permission denied';
+
+                    this.outputChannel.appendLine(
+                        msg
+                    );
+
+                    this.window.showError(
+                        msg
+                    );
+
+                    return;
+                }
+
+                this.outputChannel.appendLine(
+                    'Docker detected successfully'
+                );
+            }
+        );
+    }
+}

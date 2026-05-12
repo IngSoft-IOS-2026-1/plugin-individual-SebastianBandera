@@ -1,17 +1,19 @@
 import * as vscode from 'vscode';
 import { ExtensionMain } from './services/ExtensionMain';
-import { GeneralOutputChannel } from './delegates/GeneralOutputChannel';
+import { VsCodeOutputChannel } from './delegates/VsCodeOutputChannel';
+import { VsCodeWindow } from './delegates/VsCodeWindow';
 
 let vscodeOutput: vscode.OutputChannel;
 
 let extensionMain: ExtensionMain;
-let outputChannel: GeneralOutputChannel;
+let outputChannel: VsCodeOutputChannel;
+let window: VsCodeWindow;
 
 export function activate(context: vscode.ExtensionContext): void {
     preInit(context);
     loadStartupComponents(context);
 
-    extensionMain = new ExtensionMain(outputChannel);
+    extensionMain = new ExtensionMain(outputChannel, window);
     extensionMain.run();
 
     context.subscriptions.push(vscodeOutput);
@@ -22,7 +24,9 @@ function loadStartupComponents(context: vscode.ExtensionContext): void {
         context.extension.packageJSON.displayName
     );
 
-    outputChannel = new GeneralOutputChannel(vscodeOutput);
+    window = new VsCodeWindow();
+
+    outputChannel = new VsCodeOutputChannel(vscodeOutput);
 }
 
 function preInit(context: vscode.ExtensionContext): void {

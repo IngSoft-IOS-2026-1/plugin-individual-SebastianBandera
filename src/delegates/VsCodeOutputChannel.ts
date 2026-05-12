@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { OutputChannel } from './vscode/OutputChannel';
 import { Disposable } from './vscode/Disposable';
 
-export class GeneralOutputChannel implements OutputChannel, Disposable {
+export class VsCodeOutputChannel implements OutputChannel, Disposable {
 
     constructor(private readonly delegate: vscode.OutputChannel) {
         if (!delegate) {
