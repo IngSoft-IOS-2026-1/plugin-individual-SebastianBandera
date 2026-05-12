@@ -1,0 +1,70 @@
+{
+  "name": "miranda-runner",
+  "displayName": "Miranda runner",
+  "description": "Miranda runner with Docker",
+  "version": "0.0.1",
+  "publisher": "SebastianBandera",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "miranda",
+    "functional",
+    "docker",
+    "runner",
+    "compiler",
+    "language"
+  ],
+  "activationEvents": [
+    "onLanguage:miranda"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "miranda",
+        "aliases": [
+          "Miranda"
+        ],
+        "extensions": [
+          ".mir"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "miranda.run",
+        "title": "Run Miranda",
+        "icon": "$(play)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "miranda.run",
+        "key": "f5",
+        "when": "editorTextFocus && editorLangId == miranda"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "miranda.run",
+          "when": "editorLangId == miranda",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0"
+  }
+}
