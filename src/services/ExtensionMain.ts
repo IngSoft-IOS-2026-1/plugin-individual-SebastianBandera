@@ -1,16 +1,21 @@
 import { OutputChannel } from "../delegates/vscode/OutputChannel";
 import { VsCodeWindow } from "../delegates/VsCodeWindow";
 import { DockerCheckTask } from "./tasks/DockerCheckTask";
+import { MirandaBaseImageBuildTask } from "./tasks/MirandaBaseImageBuildTask";
 import { Task } from "./tasks/Task";
 
 export class ExtensionMain {
 
     private readonly outputChannel: OutputChannel;
     private readonly window: VsCodeWindow;
+    private readonly sourceTGZ: string;
+    private readonly extensionPath: string;
 
-    constructor(outputChannel: OutputChannel, window: VsCodeWindow) {
+    constructor(outputChannel: OutputChannel, window: VsCodeWindow, sourceTGZ: string, extensionPath: string) {
         this.outputChannel = outputChannel;
         this.window = window;
+        this.sourceTGZ = sourceTGZ;
+        this.extensionPath = extensionPath;
     }
 
     public async run(): Promise<void> {
@@ -59,7 +64,8 @@ export class ExtensionMain {
 
     private getInitTask(): Task[] {
         return [
-            new DockerCheckTask(this.outputChannel, this.window)
+            new DockerCheckTask(this.outputChannel, this.window),
+            new MirandaBaseImageBuildTask(this.outputChannel, this.window, this.extensionPath, this.sourceTGZ)
         ];
     }
     
