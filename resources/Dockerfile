@@ -5,6 +5,7 @@ ARG MIRANDA_TGZ
 RUN apt-get update && apt-get install -y \
     build-essential \
     nano \
+    vim-tiny \
     byacc \
     && rm -rf /var/lib/apt/lists/*
 
