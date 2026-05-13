@@ -2,5 +2,5 @@ export interface Task {
 
     shouldRun(): boolean;
 
-    run(): void;
+    run(): Promise<boolean>;
 }

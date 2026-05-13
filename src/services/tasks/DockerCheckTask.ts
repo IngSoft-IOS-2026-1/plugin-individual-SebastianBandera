@@ -20,31 +20,31 @@ export class DockerCheckTask implements Task {
         return true;
     }
 
-    run(): void {
-        exec(
-            'docker info',
-            (
-                error,
-                stdout,
-                stderr
-            ) => {
+    run(): Promise<boolean> {
+        return new Promise(
+            (resolve) => {
 
-                if (error) {
-                    const msg: string = 'Docker is not installed or permission denied';
+                exec(
+                    'docker info',
+                    (
+                        error,
+                        stdout,
+                        stderr
+                    ) => {
+                        if (error) {
+                            const msg = 'Docker is not installed or permission denied. Docker is required.';
+                            this.outputChannel.appendLine(msg);
+                            this.window.showError(msg);
 
-                    this.outputChannel.appendLine(
-                        msg
-                    );
+                            resolve(false);
 
-                    this.window.showError(
-                        msg
-                    );
+                            return;
+                        }
 
-                    return;
-                }
+                        this.outputChannel.appendLine('Docker detected successfully');
 
-                this.outputChannel.appendLine(
-                    'Docker detected successfully'
+                        resolve(true);
+                    }
                 );
             }
         );

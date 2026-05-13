@@ -9,12 +9,12 @@ let extensionMain: ExtensionMain;
 let outputChannel: VsCodeOutputChannel;
 let window: VsCodeWindow;
 
-export function activate(context: vscode.ExtensionContext): void {
+export async function activate(context: vscode.ExtensionContext): Promise<void> {
     preInit(context);
     loadStartupComponents(context);
 
     extensionMain = new ExtensionMain(outputChannel, window);
-    extensionMain.run();
+    void extensionMain.run();
 
     context.subscriptions.push(vscodeOutput);
 }
