@@ -1,17 +1,21 @@
 FROM debian:bullseye
 
-# Herramientas necesarias
+ARG MIRANDA_TGZ
+
 RUN apt-get update && apt-get install -y \
     build-essential \
-	nano \
+    nano \
     byacc \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-COPY mira-2066-src.tgz .
+COPY ${MIRANDA_TGZ} .
 
-RUN tar -xzf mira-2066-src.tgz
+RUN mkdir miranda && \
+    tar -xzf ${MIRANDA_TGZ} \
+    -C miranda \
+    --strip-components=1
 
 WORKDIR /app/miranda
 
