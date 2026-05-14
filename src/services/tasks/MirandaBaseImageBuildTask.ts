@@ -3,21 +3,17 @@ import { spawn } from 'child_process';
 import { Task } from './Task';
 import { OutputChannel } from '../../delegates/vscode/OutputChannel';
 import { VsCodeWindow } from '../../delegates/VsCodeWindow';
+import { ExtensionInterface } from '../../status/ExtensionGeneralStatus';
+import { ExtensionStatus } from '../../status/ExtensionStatus';
 
-export class MirandaBaseImageBuildTask
-implements Task {
+export class MirandaBaseImageBuildTask implements Task {
 
-    private readonly IMAGE_NAME = 'miranda-base';
-    private readonly outputChannel: OutputChannel;
-    private readonly window: VsCodeWindow;
-    private readonly extensionPath: string;
-    private readonly sourceTGZ: string;
+    private readonly extensionInterface: ExtensionInterface;
+    private readonly extensionStatus: ExtensionStatus;
 
-    constructor(outputChannel: OutputChannel, window: VsCodeWindow, extensionPath: string, sourceTGZ: string) {
-        this.outputChannel = outputChannel;
-        this.window = window;
-        this.extensionPath = extensionPath;
-        this.sourceTGZ = sourceTGZ;
+    constructor(extensionInterface: ExtensionInterface, extensionStatus: ExtensionStatus) {
+        this.extensionInterface = extensionInterface;
+        this.extensionStatus = extensionStatus;
     }
 
     shouldRun(): boolean {
@@ -29,22 +25,22 @@ implements Task {
             (resolve) => {
                 const dockerfileDir =
                     path.join(
-                        this.extensionPath,
+                        this.extensionInterface.extensionPath,
                         'resources'
                     );
 
                 const args = [
                     'build',
                     '--build-arg',
-                    `MIRANDA_TGZ=${path.basename(this.sourceTGZ)}`,
+                    `MIRANDA_TGZ=${path.basename(this.extensionStatus.getSourceTGZ())}`,
                     '-t',
-                    this.IMAGE_NAME,
+                    this.extensionStatus.getImageName(),
                     dockerfileDir
                 ];
 
-                this.outputChannel.appendLine(`Building Miranda image...`);
+                this.extensionInterface.outputChannel.appendLine(`Building Miranda image...`);
 
-                this.outputChannel.appendLine("> docker " + args.join(' '));
+                this.extensionInterface.outputChannel.appendLine("> docker " + args.join(' '));
 
                 const process =
                     spawn(
@@ -55,7 +51,7 @@ implements Task {
                 process.stdout.on(
                     'data',
                     (data) => {
-                        this.outputChannel.appendLine(
+                        this.extensionInterface.outputChannel.appendLine(
                             data.toString()
                         );
                     }
@@ -64,7 +60,7 @@ implements Task {
                 process.stderr.on(
                     'data',
                     (data) => {
-                        this.outputChannel.appendLine(
+                        this.extensionInterface.outputChannel.appendLine(
                             data.toString()
                         );
                     }
@@ -76,15 +72,15 @@ implements Task {
                         if (code !== 0) {
                             const msg = 'Failed to build Miranda Docker image.';
 
-                            this.outputChannel.appendLine(msg);
-                            this.window.showError(msg);
+                            this.extensionInterface.outputChannel.appendLine(msg);
+                            this.extensionInterface.window.showError(msg);
 
                             resolve(false);
 
                             return;
                         }
 
-                        this.outputChannel.appendLine('Miranda Docker image built successfully.');
+                        this.extensionInterface.outputChannel.appendLine('Miranda Docker image built successfully.');
 
                         resolve(true);
                     }
