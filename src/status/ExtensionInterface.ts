@@ -1,14 +1,14 @@
-import { OutputChannel }
-from '../delegates/vscode/OutputChannel';
-
-import { VsCodeWindow }
-from '../delegates/VsCodeWindow';
+import { Commands } from '../delegates/vscode/Commands';
+import { OutputChannel } from '../delegates/vscode/OutputChannel';
+import { Window } from '../delegates/vscode/Window';
 
 export interface ExtensionInterface {
 
     outputChannel: OutputChannel;
 
-    window: VsCodeWindow;
+    window: Window;
+
+    commands: Commands;
 
     extensionPath: string;
 }

@@ -3,6 +3,7 @@ import { ExtensionMain } from './services/ExtensionMain';
 import { VsCodeOutputChannel } from './delegates/VsCodeOutputChannel';
 import { VsCodeWindow } from './delegates/VsCodeWindow';
 import { ExtensionInterface } from './status/ExtensionInterface';
+import { VsCodeCommands } from './delegates/VsCommands';
 
 //VSCode
 let vscodeOutput: vscode.OutputChannel;
@@ -11,6 +12,7 @@ let vscodeOutput: vscode.OutputChannel;
 let extensionMain: ExtensionMain;
 let outputChannel: VsCodeOutputChannel;
 let window: VsCodeWindow;
+let commands: VsCodeCommands;
 let extensionInterface: ExtensionInterface;
 
 //TODO: read from user config, with defaults to one option
@@ -19,7 +21,7 @@ let sourceTGZ: string = "mira-2066-src.tgz";
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
     preInit(context);
     loadStartupComponents(context);
-d
+
     extensionMain = new ExtensionMain(extensionInterface);
     void extensionMain.activate();
 
@@ -35,9 +37,12 @@ function loadStartupComponents(context: vscode.ExtensionContext): void {
 
     outputChannel = new VsCodeOutputChannel(vscodeOutput);
 
+    commands = new VsCodeCommands(context);
+
     extensionInterface = {
         outputChannel: outputChannel,
         window: window,
+        commands: commands,
         extensionPath: context.extensionPath
     };
 }
