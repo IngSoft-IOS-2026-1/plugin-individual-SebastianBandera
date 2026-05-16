@@ -1,4 +1,5 @@
 import { ContainerService } from "../services/ContainerService";
+import { FileController } from "../services/FileController";
 
 export class ExtensionStatus {
 
@@ -7,6 +8,7 @@ export class ExtensionStatus {
     private _ready: boolean;
     private _status: string;
     private _containerService: ContainerService | null;
+    private _fileController: FileController | null;
 
     constructor(sourceTGZ: string, imageName: string) {
         this._sourceTGZ = sourceTGZ;
@@ -14,6 +16,7 @@ export class ExtensionStatus {
         this._ready = false;
         this._status = "";
         this._containerService = null;
+        this._fileController = null;
     }
 
     public get sourceTGZ(): string {
@@ -43,7 +46,25 @@ export class ExtensionStatus {
     public get containerService(): ContainerService | null {
         return this._containerService;
     }
+    public getContainerService(): ContainerService {
+        if (!this._containerService) {
+            throw new Error('ContainerService not initialized.');
+        }
+        return this._containerService;
+    }
     public set containerService(value: ContainerService | null) {
         this._containerService = value;
+    }
+    public get fileController(): FileController | null {
+        return this._fileController;
+    }
+    public getFileController(): FileController {
+        if (!this._fileController) {
+            throw new Error('FileController not initialized.');
+        }
+        return this._fileController;
+    }
+    public set fileController(value: FileController | null) {
+        this._fileController = value;
     }
 }

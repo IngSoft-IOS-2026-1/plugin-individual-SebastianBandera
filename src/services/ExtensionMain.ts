@@ -3,6 +3,7 @@ import { VsCodeWindow } from "../delegates/VsCodeWindow";
 import { ExtensionInterface } from "../status/ExtensionInterface";
 import { ExtensionStatus } from "../status/ExtensionStatus";
 import { ContainerService } from "./ContainerService";
+import { FileController } from "./FileController";
 import { DockerCheckTask } from "./tasks/DockerCheckTask";
 import { MirandaBaseImageBuildTask } from "./tasks/MirandaBaseImageBuildTask";
 import { MirandaContainerStartTask } from "./tasks/MirandaContainerStartTask";
@@ -44,34 +45,32 @@ export class ExtensionMain {
     }
 
     private okInit() {
-        /*if(this.extensionStatus.containerService) {
-            this.extensionStatus.containerService.start();
-        } else {
-            const msg: string = "Miranda Runner. Failed to start after init.";
-            this.extensionInterface.outputChannel.appendLine(msg);
-            this.extensionInterface.window.showError(msg);
-        }*/
+        this.extensionStatus.ready = true;
+        this.extensionStatus.status = "";
     }
 
     private registerCommand() {
         this.extensionInterface.commands.registerCommand(runCommand, this.runCommandAction.bind(this));
     }
 
-    private runCommandAction(...args: any[]): void {
-        if(!this.extensionStatus.ready) {
+    private async runCommandAction(...args: any[]): Promise<void> {
+        if(!this.extensionStatus.ready || !this.extensionStatus.containerService) {
             const msg: string = "Miranda Runner not ready. " + this.extensionStatus.status;
             this.extensionInterface.window.showError(msg);
             this.extensionInterface.outputChannel.appendLine(msg);
         } else {
+            const activeFile: string = this.extensionInterface.window.getActiveTextEditor();
 
+            //await??
+            this.extensionStatus.fileController?.process(activeFile);
         }
     }
 
     private initExtensionStatus() {
         this.extensionStatus = new ExtensionStatus(sourceTGZ, imageBase);
 
-        const containerService: ContainerService | null = new ContainerService(this.extensionInterface, this.extensionStatus);
-        this.extensionStatus.containerService = containerService;
+        this.extensionStatus.containerService = new ContainerService(this.extensionInterface, this.extensionStatus);
+        this.extensionStatus.fileController = new FileController(this.extensionInterface, this.extensionStatus);
     }
     
     private tryShowChannel(): void {

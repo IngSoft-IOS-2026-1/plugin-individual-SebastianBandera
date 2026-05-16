@@ -20,4 +20,9 @@ export class VsCodeWindow implements Window {
             message
         );
     }
+
+    getActiveTextEditor(): string {
+        return vscode.window.activeTextEditor?.document?.fileName ?? "";
+    }
+    
 }

@@ -5,4 +5,6 @@ export interface Window {
     showWarning(message: string): void;
 
     showError(message: string): void;
+
+    getActiveTextEditor(): string;
 }

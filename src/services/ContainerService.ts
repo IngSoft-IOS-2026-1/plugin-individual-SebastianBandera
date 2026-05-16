@@ -1,5 +1,7 @@
 import { spawn } from 'child_process';
 
+import * as path from 'path';
+
 import { ExtensionInterface } from "../status/ExtensionInterface";
 import { ExtensionStatus } from "../status/ExtensionStatus";
 
@@ -10,9 +12,12 @@ export class ContainerService {
     private readonly extensionInterface: ExtensionInterface;
     private readonly extensionStatus: ExtensionStatus;
 
+    private containerId: string | null;
+
     constructor(extensionInterface: ExtensionInterface, extensionStatus: ExtensionStatus) {
         this.extensionInterface = extensionInterface;
         this.extensionStatus = extensionStatus;
+        this.containerId = null;
     }
 
     async start(): Promise<boolean> {
@@ -44,21 +49,21 @@ export class ContainerService {
                     args
                 );
 
+                let stdoutBuffer = '';
+
                 process.stdout.on(
                     'data',
                     (data) => {
-                        this.extensionInterface.outputChannel.appendLine(
-                            data.toString()
-                        );
+                        const text = data.toString();
+                        stdoutBuffer += text;
+                        this.extensionInterface.outputChannel.appendLine(text);
                     }
                 );
 
                 process.stderr.on(
                     'data',
                     (data) => {
-                        this.extensionInterface.outputChannel.appendLine(
-                            data.toString()
-                        );
+                        this.extensionInterface.outputChannel.appendLine(data.toString());
                     }
                 );
 
@@ -73,6 +78,13 @@ export class ContainerService {
                             resolve(false);
                             return;
                         }
+
+                        this.containerId = stdoutBuffer.trim();
+
+                        this.extensionInterface.outputChannel.appendLine(
+                            'Container ID: ' +
+                            this.containerId
+                        );
 
                         this.extensionInterface.outputChannel.appendLine('Miranda container started successfully.');
 
@@ -127,6 +139,96 @@ export class ContainerService {
                         this.extensionInterface.outputChannel.appendLine(
                             '[Error] Failed to execute docker rm.'
                         );
+                        this.extensionInterface.outputChannel.appendLine(
+                            String(error)
+                        );
+
+                        resolve(false);
+                    }
+                );
+            }
+        );
+    }
+
+    public async copyFileToCodeFolder(localFile: string): Promise<boolean> {
+        if (!this.containerId) {
+            this.extensionInterface.outputChannel.appendLine('Container ID not available.');
+
+            return false;
+        }
+
+        const normalizedFile = path.normalize(localFile);
+
+        const safeFileName = path.basename(normalizedFile);
+
+        const targetPath = `${this.containerId}:/app/code/${safeFileName}`;
+
+        return new Promise(
+            (resolve) => {
+                const args = [
+                    'cp',
+                    normalizedFile,
+                    targetPath
+                ];
+
+                this.extensionInterface.outputChannel.appendLine(
+                    '> docker ' + args.join(' ')
+                );
+
+                const process =
+                    spawn(
+                        'docker',
+                        args
+                    );
+
+                process.stdout.on(
+                    'data',
+                    (data) => {
+                        this.extensionInterface.outputChannel.appendLine(
+                            data.toString()
+                        );
+                    }
+                );
+
+                process.stderr.on(
+                    'data',
+                    (data) => {
+                        this.extensionInterface.outputChannel.appendLine(
+                            data.toString()
+                        );
+                    }
+                );
+
+                process.on(
+                    'close',
+                    (code) => {
+                        if (code !== 0) {
+                            this.extensionInterface.outputChannel.appendLine(
+                                'Failed to copy file to container.'
+                            );
+
+                            resolve(false);
+
+                            return;
+                        }
+
+                        this.extensionInterface.outputChannel.appendLine(
+                            'File copied successfully to /app/code/' +
+                            safeFileName
+                        );
+
+                        resolve(true);
+                    }
+                );
+
+                process.on(
+                    'error',
+                    (error) => {
+
+                        this.extensionInterface.outputChannel.appendLine(
+                            '[Error] Failed to execute docker cp.'
+                        );
+
                         this.extensionInterface.outputChannel.appendLine(
                             String(error)
                         );
