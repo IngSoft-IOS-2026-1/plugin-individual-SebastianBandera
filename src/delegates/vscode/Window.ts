@@ -6,5 +6,5 @@ export interface Window {
 
     showError(message: string): void;
 
-    getActiveTextEditor(): string;
+    getActiveTextEditor(): { fileName: string, dirty: boolean };
 }

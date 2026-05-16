@@ -59,10 +59,16 @@ export class ExtensionMain {
             this.extensionInterface.window.showError(msg);
             this.extensionInterface.outputChannel.appendLine(msg);
         } else {
-            const activeFile: string = this.extensionInterface.window.getActiveTextEditor();
+            const { fileName, dirty } = this.extensionInterface.window.getActiveTextEditor();
 
-            //await??
-            this.extensionStatus.fileController?.process(activeFile);
+            if(dirty) {
+                const msg: string = "File is not saved. " + fileName;
+                this.extensionInterface.window.showWarning(msg);
+                this.extensionInterface.outputChannel.appendLine(msg);
+            } else {
+                //await??
+                this.extensionStatus.fileController?.process(fileName);
+            }
         }
     }
 

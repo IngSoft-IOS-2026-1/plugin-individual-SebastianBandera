@@ -21,8 +21,18 @@ export class VsCodeWindow implements Window {
         );
     }
 
-    getActiveTextEditor(): string {
-        return vscode.window.activeTextEditor?.document?.fileName ?? "";
+    getActiveTextEditor(): { fileName: string, dirty: boolean } {
+        return {
+            fileName:
+                vscode.window.activeTextEditor
+                    ?.document
+                    ?.fileName ?? "",
+
+            dirty:
+                vscode.window.activeTextEditor
+                    ?.document
+                    ?.isDirty ?? false
+        };
     }
     
 }
