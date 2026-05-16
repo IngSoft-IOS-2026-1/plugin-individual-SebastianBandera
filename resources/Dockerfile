@@ -25,4 +25,6 @@ RUN sed -i 's/^CC = gcc -w/CC = gcc -w -fcommon/' Makefile
 
 RUN make
 
+RUN mkdir -p /app/code
+
 CMD ["./mira"]

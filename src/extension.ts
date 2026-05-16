@@ -55,6 +55,6 @@ function preInit(context: vscode.ExtensionContext): void {
     }
 }
 
-export function deactivate(): void {
-    extensionMain?.deactivate?.();
+export async function deactivate(): Promise<void> {
+    await extensionMain?.deactivate?.();
 }

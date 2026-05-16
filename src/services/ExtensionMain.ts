@@ -2,14 +2,18 @@ import { OutputChannel } from "../delegates/vscode/OutputChannel";
 import { VsCodeWindow } from "../delegates/VsCodeWindow";
 import { ExtensionInterface } from "../status/ExtensionInterface";
 import { ExtensionStatus } from "../status/ExtensionStatus";
+import { ContainerService } from "./ContainerService";
 import { DockerCheckTask } from "./tasks/DockerCheckTask";
 import { MirandaBaseImageBuildTask } from "./tasks/MirandaBaseImageBuildTask";
+import { MirandaContainerStartTask } from "./tasks/MirandaContainerStartTask";
 import { StatusTask } from "./tasks/StatusTask";
 import { Task } from "./tasks/Task";
 
 //TODO: read from user config, with defaults to one option
 let sourceTGZ: string = "mira-2066-src.tgz";
 let imageBase: string = "miranda-base";
+
+const runCommand: string = "miranda.run";
 
 export class ExtensionMain {
 
@@ -27,20 +31,47 @@ export class ExtensionMain {
 
         this.extensionInterface.outputChannel.appendLine('starting...');
 
+        this.registerCommand();
+
         const result: boolean = await this.initTasks();
         if(result) {
             this.okInit();
         } else {
-            this.extensionInterface.outputChannel.appendLine('[Error] Failed to start.');
+            const msg: string = "Miranda Runner. Failed to start.";
+            this.extensionInterface.outputChannel.appendLine(msg);
+            this.extensionInterface.window.showError(msg);
+        }
+    }
+
+    private okInit() {
+        /*if(this.extensionStatus.containerService) {
+            this.extensionStatus.containerService.start();
+        } else {
+            const msg: string = "Miranda Runner. Failed to start after init.";
+            this.extensionInterface.outputChannel.appendLine(msg);
+            this.extensionInterface.window.showError(msg);
+        }*/
+    }
+
+    private registerCommand() {
+        this.extensionInterface.commands.registerCommand(runCommand, this.runCommandAction.bind(this));
+    }
+
+    private runCommandAction(...args: any[]): void {
+        if(!this.extensionStatus.ready) {
+            const msg: string = "Miranda Runner not ready. " + this.extensionStatus.status;
+            this.extensionInterface.window.showError(msg);
+            this.extensionInterface.outputChannel.appendLine(msg);
+        } else {
+
         }
     }
 
     private initExtensionStatus() {
         this.extensionStatus = new ExtensionStatus(sourceTGZ, imageBase);
-    }
 
-    private okInit() {
-
+        const containerService: ContainerService | null = new ContainerService(this.extensionInterface, this.extensionStatus);
+        this.extensionStatus.containerService = containerService;
     }
     
     private tryShowChannel(): void {
@@ -71,16 +102,29 @@ export class ExtensionMain {
     }
 
     private getInitTask(): Task[] {
-        return [
-            new StatusTask(this.extensionStatus, (e)=>{e.ready=false;e.status='Step: Checking docker'}),
-            new DockerCheckTask(this.extensionInterface),
-            new StatusTask(this.extensionStatus, (e)=>{e.ready=false;e.status='Step: Creating base image for Miranda'}),
-            new MirandaBaseImageBuildTask(this.extensionInterface, this.extensionStatus),
-        ];
+        if(!this.extensionStatus.containerService) {
+            const msg: string = "Miranda Runner. Failed to start in 'getInitTask'.";
+            this.extensionInterface.outputChannel.appendLine(msg);
+            this.extensionInterface.window.showError(msg);
+            return [new StatusTask(this.extensionStatus, (e)=>{e.ready=false; e.status="Error in 'getInitTask'"})]
+        } else {
+            return [
+                new StatusTask(this.extensionStatus, (e)=>{e.ready=false; e.status='Step: Checking docker'}),
+                new DockerCheckTask(this.extensionInterface),
+
+                new StatusTask(this.extensionStatus, (e)=>{e.ready=false; e.status='Step: Creating base image for Miranda'}),
+                new MirandaBaseImageBuildTask(this.extensionInterface, this.extensionStatus),
+                
+                new StatusTask(this.extensionStatus, (e)=>{e.ready=false; e.status='Step: Starting temporary container for Miranda'}),
+                new MirandaContainerStartTask(this.extensionStatus.containerService),
+            ];
+        }
     }
     
-    public deactivate() {
-        
+    public async deactivate(): Promise<void> {
+        if(this.extensionStatus.containerService) {
+            await this.extensionStatus.containerService.removeContainerIfExists();
+        }
     }
 }
 

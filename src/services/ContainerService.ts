@@ -1,7 +1,11 @@
+import { spawn } from 'child_process';
+
 import { ExtensionInterface } from "../status/ExtensionInterface";
 import { ExtensionStatus } from "../status/ExtensionStatus";
 
 export class ContainerService {
+    
+    private readonly containerName = 'vs-code-miranda-runner-temp';
 
     private readonly extensionInterface: ExtensionInterface;
     private readonly extensionStatus: ExtensionStatus;
@@ -11,5 +15,126 @@ export class ContainerService {
         this.extensionStatus = extensionStatus;
     }
 
-    
+    async start(): Promise<boolean> {
+        this.extensionInterface.outputChannel.appendLine('Starting Miranda Runner container...');
+
+        const removeResult = await this.removeContainerIfExists();
+
+        if (!removeResult) {
+            this.extensionInterface.outputChannel.appendLine('The container found could not be removed, so a clean start could not be started.');
+            return false;
+        }
+
+        return new Promise(
+            (resolve) => {
+                const args = [
+                    'run',
+                    '-dit',
+                    '--name',
+                    this.containerName,
+                    this.extensionStatus.imageName
+                ];
+
+                this.extensionInterface.outputChannel.appendLine(
+                    '> docker ' + args.join(' ')
+                );
+
+                const process = spawn(
+                    'docker',
+                    args
+                );
+
+                process.stdout.on(
+                    'data',
+                    (data) => {
+                        this.extensionInterface.outputChannel.appendLine(
+                            data.toString()
+                        );
+                    }
+                );
+
+                process.stderr.on(
+                    'data',
+                    (data) => {
+                        this.extensionInterface.outputChannel.appendLine(
+                            data.toString()
+                        );
+                    }
+                );
+
+                process.on(
+                    'close',
+                    (code) => {
+                        if (code !== 0) {
+                            const msg = 'Failed to start Miranda container.';
+                            this.extensionInterface.outputChannel.appendLine(msg);
+                            this.extensionInterface.window.showError(msg);
+
+                            resolve(false);
+                            return;
+                        }
+
+                        this.extensionInterface.outputChannel.appendLine('Miranda container started successfully.');
+
+                        resolve(true);
+                    }
+                );
+            }
+        );
+    }
+
+    public async removeContainerIfExists(): Promise<boolean> {
+        return new Promise(
+            (resolve) => {
+                const args = [
+                    'rm',
+                    '-f',
+                    this.containerName
+                ];
+
+                const process = spawn(
+                    'docker',
+                    args
+                );
+
+                process.on(
+                    'close',
+                    () => {
+                        resolve(true);
+                    }
+                );
+
+                process.on(
+                    'error',
+                    () => {
+                        resolve(false);
+                    }
+                );
+
+                process.on(
+                    'close',
+                    (code) => {
+                        this.extensionInterface.outputChannel.appendLine(
+                            'docker rm finished with code ' + code
+                        );
+                        resolve(code === 0);
+                    }
+                );
+
+                process.on(
+                    'error',
+                    (error) => {
+                        this.extensionInterface.outputChannel.appendLine(
+                            '[Error] Failed to execute docker rm.'
+                        );
+                        this.extensionInterface.outputChannel.appendLine(
+                            String(error)
+                        );
+
+                        resolve(false);
+                    }
+                );
+            }
+        );
+    }
 }

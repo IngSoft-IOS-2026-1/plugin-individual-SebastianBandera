@@ -1,15 +1,19 @@
+import { ContainerService } from "../services/ContainerService";
+
 export class ExtensionStatus {
 
     private _sourceTGZ: string;
     private _imageName: string;
-    private _ready!: boolean;
+    private _ready: boolean;
     private _status: string;
+    private _containerService: ContainerService | null;
 
     constructor(sourceTGZ: string, imageName: string) {
         this._sourceTGZ = sourceTGZ;
         this._imageName = imageName;
         this._ready = false;
         this._status = "";
+        this._containerService = null;
     }
 
     public get sourceTGZ(): string {
@@ -35,5 +39,11 @@ export class ExtensionStatus {
     }
     public set status(value: string) {
         this._status = value;
+    }
+    public get containerService(): ContainerService | null {
+        return this._containerService;
+    }
+    public set containerService(value: ContainerService | null) {
+        this._containerService = value;
     }
 }
