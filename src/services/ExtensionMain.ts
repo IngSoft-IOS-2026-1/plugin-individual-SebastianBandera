@@ -1,9 +1,10 @@
 import { OutputChannel } from "../delegates/vscode/OutputChannel";
 import { VsCodeWindow } from "../delegates/VsCodeWindow";
-import { ExtensionInterface } from "../status/ExtensionGeneralStatus";
+import { ExtensionInterface } from "../status/ExtensionInterface";
 import { ExtensionStatus } from "../status/ExtensionStatus";
 import { DockerCheckTask } from "./tasks/DockerCheckTask";
 import { MirandaBaseImageBuildTask } from "./tasks/MirandaBaseImageBuildTask";
+import { StatusTask } from "./tasks/StatusTask";
 import { Task } from "./tasks/Task";
 
 //TODO: read from user config, with defaults to one option
@@ -71,8 +72,10 @@ export class ExtensionMain {
 
     private getInitTask(): Task[] {
         return [
+            new StatusTask(this.extensionStatus, (e)=>{e.ready=false;e.status='Step: Checking docker'}),
             new DockerCheckTask(this.extensionInterface),
-            new MirandaBaseImageBuildTask(this.extensionInterface, this.extensionStatus)
+            new StatusTask(this.extensionStatus, (e)=>{e.ready=false;e.status='Step: Creating base image for Miranda'}),
+            new MirandaBaseImageBuildTask(this.extensionInterface, this.extensionStatus),
         ];
     }
     

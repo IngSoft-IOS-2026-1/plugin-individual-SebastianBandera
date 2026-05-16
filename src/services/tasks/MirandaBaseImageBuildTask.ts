@@ -3,7 +3,7 @@ import { spawn } from 'child_process';
 import { Task } from './Task';
 import { OutputChannel } from '../../delegates/vscode/OutputChannel';
 import { VsCodeWindow } from '../../delegates/VsCodeWindow';
-import { ExtensionInterface } from '../../status/ExtensionGeneralStatus';
+import { ExtensionInterface } from '../../status/ExtensionInterface';
 import { ExtensionStatus } from '../../status/ExtensionStatus';
 
 export class MirandaBaseImageBuildTask implements Task {

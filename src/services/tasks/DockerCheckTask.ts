@@ -5,7 +5,7 @@ import * as vscode from 'vscode';
 import { Task } from './Task';
 import { OutputChannel } from '../../delegates/vscode/OutputChannel';
 import { VsCodeWindow } from '../../delegates/VsCodeWindow';
-import { ExtensionInterface } from '../../status/ExtensionGeneralStatus';
+import { ExtensionInterface } from '../../status/ExtensionInterface';
 
 export class DockerCheckTask implements Task {
 

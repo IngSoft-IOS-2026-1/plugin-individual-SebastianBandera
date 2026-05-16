@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { ExtensionMain } from './services/ExtensionMain';
 import { VsCodeOutputChannel } from './delegates/VsCodeOutputChannel';
 import { VsCodeWindow } from './delegates/VsCodeWindow';
-import { ExtensionInterface } from './status/ExtensionGeneralStatus';
+import { ExtensionInterface } from './status/ExtensionInterface';
 
 //VSCode
 let vscodeOutput: vscode.OutputChannel;
@@ -19,7 +19,7 @@ let sourceTGZ: string = "mira-2066-src.tgz";
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
     preInit(context);
     loadStartupComponents(context);
-
+d
     extensionMain = new ExtensionMain(extensionInterface);
     void extensionMain.activate();
 

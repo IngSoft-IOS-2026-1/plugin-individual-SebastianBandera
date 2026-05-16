@@ -3,13 +3,13 @@ export class ExtensionStatus {
     private _sourceTGZ: string;
     private _imageName: string;
     private _ready!: boolean;
-    private _missing: string;
+    private _status: string;
 
     constructor(sourceTGZ: string, imageName: string) {
         this._sourceTGZ = sourceTGZ;
         this._imageName = imageName;
         this._ready = false;
-        this._missing = "";
+        this._status = "";
     }
 
     public get sourceTGZ(): string {
@@ -30,10 +30,10 @@ export class ExtensionStatus {
     public set ready(value: boolean) {
         this._ready = value;
     }
-    public get missing(): string {
-        return this._missing;
+    public get status(): string {
+        return this._status;
     }
-    public set missing(value: string) {
-        this._missing = value;
+    public set status(value: string) {
+        this._status = value;
     }
 }
