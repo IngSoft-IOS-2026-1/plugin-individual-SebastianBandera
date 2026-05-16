@@ -32,9 +32,9 @@ export class MirandaBaseImageBuildTask implements Task {
                 const args = [
                     'build',
                     '--build-arg',
-                    `MIRANDA_TGZ=${path.basename(this.extensionStatus.getSourceTGZ())}`,
+                    `MIRANDA_TGZ=${path.basename(this.extensionStatus.sourceTGZ)}`,
                     '-t',
-                    this.extensionStatus.getImageName(),
+                    this.extensionStatus.imageName,
                     dockerfileDir
                 ];
 

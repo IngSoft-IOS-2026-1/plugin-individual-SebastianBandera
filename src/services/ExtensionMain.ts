@@ -19,7 +19,7 @@ export class ExtensionMain {
         this.extensionInterface = extensionInterface;
     }
 
-    public async run(): Promise<void> {
+    public async activate(): Promise<void> {
         this.tryShowChannel();
 
         this.initExtensionStatus();

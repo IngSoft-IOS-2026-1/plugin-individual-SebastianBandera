@@ -21,7 +21,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     loadStartupComponents(context);
 
     extensionMain = new ExtensionMain(extensionInterface);
-    void extensionMain.run();
+    void extensionMain.activate();
 
     context.subscriptions.push(vscodeOutput);
 }
