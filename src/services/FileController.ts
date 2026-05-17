@@ -32,11 +32,15 @@ export class FileController {
         await this.extensionStatus.getContainerService().loadScript();
 
         await this.executeMainFileExpressions(activeFile);
+
+        this.extensionInterface.outputChannel.show();
     }
 
     private async executeMainFileExpressions(activeFile: string): Promise<void> {
         const content = fs.readFileSync(activeFile, 'utf-8');
         const lines = content.split(/\r?\n/);
+
+        this.extensionInterface.outputChannel.appendLine("Executing: " + activeFile)
 
         for (const line of lines) {
             const trimmedLine = line.trim();
@@ -69,7 +73,20 @@ export class FileController {
 
         this.extensionInterface.outputChannel.appendLine('Processing file: ' + normalizedPath);
 
-        const content = fs.readFileSync(normalizedPath, 'utf-8');
+        let content;
+        try {
+            content = fs.readFileSync(normalizedPath, 'utf-8');
+        } catch (error) {
+            this.extensionInterface.outputChannel.appendLine(
+                '[Error] Failed to read file: ' + normalizedPath
+            );
+            this.extensionInterface.outputChannel.appendLine(
+                String(error)
+            );
+
+            throw error;
+        }
+
         const lines = content.split(/\r?\n/);
         const transformedLines: string[] = [];
 

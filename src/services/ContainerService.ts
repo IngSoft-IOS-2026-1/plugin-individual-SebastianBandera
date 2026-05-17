@@ -56,7 +56,6 @@ export class ContainerService {
                 this.mirandaProcess.stdout.on(
                     'data',
                     (data) => {
-
                         this.extensionInterface.outputChannel.appendLine(
                             data.toString()
                         );
@@ -131,10 +130,6 @@ export class ContainerService {
             (resolve) => {
                 const onData =
                     (data: Buffer) => {
-                        const text = data.toString();
-
-                        //this.extensionInterface.outputChannel.appendLine(text); ya lo hace startMirandaSession()
-
                         this.mirandaProcess?.stdout.off(
                             'data',
                             onData
