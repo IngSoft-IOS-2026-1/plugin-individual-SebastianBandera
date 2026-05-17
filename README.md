@@ -31,4 +31,3 @@ npm run watch
 ## Demo
 
 Se puede ver un demo en el gif `showMirandaRunner.gif`
-![Demo de la extensión](./showMirandaRunner.gif`)
