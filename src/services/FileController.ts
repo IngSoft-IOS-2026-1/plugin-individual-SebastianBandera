@@ -57,34 +57,6 @@ export class FileController {
             }
         }
     }
-    
-    private async executeMainFileLines(activeFile: string): Promise<void> {
-        const content = fs.readFileSync(activeFile, 'utf-8');
-        const lines = content.split(/\r?\n/);
-
-        for (const line of lines) {
-            const trimmedLine = line.trim();
-
-            if (!trimmedLine) {
-                continue;
-            }
-
-            if (this.isIncludeLine(trimmedLine)) {
-                continue;
-            }
-
-            const executed = await this.extensionStatus.getContainerService().executeMirandaExpression(trimmedLine);
-
-            if (!executed) {
-                this.extensionInterface.outputChannel.appendLine('[Error] Failed to execute line: ' + trimmedLine);
-                return;
-            }
-        }
-    }
-
-    private isIncludeLine(line: string): boolean {
-        return /^%include\s+/.test(line);
-    }
 
     private async processFileRecursive(filePath: string, processed: Set<string>, isMainFile: boolean = false): Promise<void> {
         const normalizedPath = path.normalize(filePath);
