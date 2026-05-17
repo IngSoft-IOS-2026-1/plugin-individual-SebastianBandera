@@ -1,4 +1,4 @@
-import { spawn } from 'child_process';
+import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
 
 import * as path from 'path';
 
@@ -13,11 +13,150 @@ export class ContainerService {
     private readonly extensionStatus: ExtensionStatus;
 
     private containerId: string | null;
+    private mirandaProcess: ChildProcessWithoutNullStreams | null;
 
     constructor(extensionInterface: ExtensionInterface, extensionStatus: ExtensionStatus) {
         this.extensionInterface = extensionInterface;
         this.extensionStatus = extensionStatus;
         this.containerId = null;
+        this.mirandaProcess = null;
+    }
+
+    public async startMirandaSession(): Promise<boolean> {
+
+        if (this.mirandaProcess) {
+
+            this.extensionInterface.outputChannel.appendLine(
+                'Miranda session already started.'
+            );
+
+            return true;
+        }
+
+        return new Promise(
+            (resolve) => {
+
+                const args = [
+                    'exec',
+                    '-i',
+                    this.containerName,
+                    '/app/miranda/mira'
+                ];
+
+                this.extensionInterface.outputChannel.appendLine(
+                    '> docker ' + args.join(' ')
+                );
+
+                this.mirandaProcess =
+                    spawn(
+                        'docker',
+                        args
+                    );
+
+                this.mirandaProcess.stdout.on(
+                    'data',
+                    (data) => {
+
+                        this.extensionInterface.outputChannel.appendLine(
+                            data.toString()
+                        );
+                    }
+                );
+
+                this.mirandaProcess.stderr.on(
+                    'data',
+                    (data) => {
+                        this.extensionInterface.outputChannel.appendLine(
+                            data.toString()
+                        );
+                    }
+                );
+
+                this.mirandaProcess.on(
+                    'close',
+                    (code) => {
+
+                        this.extensionInterface.outputChannel.appendLine(
+                            'Miranda session closed with code ' + code
+                        );
+
+                        this.mirandaProcess = null;
+                    }
+                );
+
+                this.mirandaProcess.on(
+                    'error',
+                    (error) => {
+
+                        this.extensionInterface.outputChannel.appendLine(
+                            '[Error] Failed to start Miranda session.'
+                        );
+
+                        this.extensionInterface.outputChannel.appendLine(
+                            String(error)
+                        );
+
+                        this.mirandaProcess = null;
+                    }
+                );
+
+                this.extensionInterface.outputChannel.appendLine(
+                    'Miranda session started successfully.'
+                );
+
+                resolve(true);
+            }
+        );
+    }
+
+    public async executeMirandaExpression(expression: string): Promise<boolean> {
+        return this.sendCommand(expression);
+    }
+    
+    public async loadScript(): Promise<boolean> {
+        return this.sendCommand('/f /app/code/script.m');
+    }
+
+    public async sendCommand(command: string): Promise<boolean> {
+        if (!this.mirandaProcess) {
+
+            this.extensionInterface.outputChannel.appendLine(
+                'Miranda session not started.'
+            );
+
+            return false;
+        }
+
+        return new Promise(
+            (resolve) => {
+                const onData =
+                    (data: Buffer) => {
+                        const text = data.toString();
+
+                        //this.extensionInterface.outputChannel.appendLine(text); ya lo hace startMirandaSession()
+
+                        this.mirandaProcess?.stdout.off(
+                            'data',
+                            onData
+                        );
+
+                        resolve(true);
+                    };
+
+                this.mirandaProcess?.stdout.on(
+                    'data',
+                    onData
+                );
+
+                this.extensionInterface.outputChannel.appendLine(
+                    '> ' + command
+                );
+
+                this.mirandaProcess?.stdin.write(
+                    command + '\n'
+                );
+            }
+        );
     }
 
     async start(): Promise<boolean> {
@@ -158,9 +297,7 @@ export class ContainerService {
         }
 
         const normalizedFile = path.normalize(localFile);
-
         const safeFileName = path.basename(normalizedFile);
-
         const targetPath = `${this.containerId}:/app/code/${safeFileName}`;
 
         return new Promise(
