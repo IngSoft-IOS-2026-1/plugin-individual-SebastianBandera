@@ -7,6 +7,7 @@ export class ExtensionStatus {
     private _imageName: string;
     private _ready: boolean;
     private _status: string;
+    private _running: boolean;
     private _containerService: ContainerService | null;
     private _fileController: FileController | null;
 
@@ -15,6 +16,7 @@ export class ExtensionStatus {
         this._imageName = imageName;
         this._ready = false;
         this._status = "";
+        this._running = false;
         this._containerService = null;
         this._fileController = null;
     }
@@ -66,5 +68,11 @@ export class ExtensionStatus {
     }
     public set fileController(value: FileController | null) {
         this._fileController = value;
+    }
+    public get running(): boolean {
+        return this._running;
+    }
+    public set running(value: boolean) {
+        this._running = value;
     }
 }

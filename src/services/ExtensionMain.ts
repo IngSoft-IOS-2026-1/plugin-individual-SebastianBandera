@@ -21,6 +21,8 @@ export class ExtensionMain {
     private readonly extensionInterface: ExtensionInterface;
     private extensionStatus!: ExtensionStatus;
 
+    private prevFileName?: string;
+
     constructor(extensionInterface: ExtensionInterface) {
         this.extensionInterface = extensionInterface;
     }
@@ -59,13 +61,41 @@ export class ExtensionMain {
             this.extensionInterface.window.showError(msg);
             this.extensionInterface.outputChannel.appendLine(msg);
         } else {
+            if(this.extensionStatus.running) {
+                const msg: string = "Already running.";
+                this.extensionInterface.window.showWarning(msg);
+                this.extensionInterface.outputChannel.appendLine(msg);
+                return;
+            }
+            this.extensionStatus.running = true;
             const { fileName, dirty } = this.extensionInterface.window.getActiveTextEditor();
 
             if(dirty) {
                 const msg: string = "File is not saved. " + fileName;
                 this.extensionInterface.window.showWarning(msg);
                 this.extensionInterface.outputChannel.appendLine(msg);
+                this.extensionStatus.running = false;
             } else {
+                if (!fileName) {
+                    const msg: string = 'No active editor found.';
+                    this.extensionInterface.window.showError(msg);
+                    this.extensionInterface.outputChannel.appendLine(msg);
+                    this.extensionStatus.running = false;
+                    return;
+                }
+                if (!fileName.endsWith('.mir') && !this.prevFileName) {
+                    const msg: string = 'Active file is not a .mir file.';
+                    this.extensionInterface.window.showError(msg);
+                    this.extensionInterface.outputChannel.appendLine(msg);
+                    this.extensionStatus.running = false;
+                    return;
+                } else if (!fileName.endsWith('.mir') && this.prevFileName) {
+                    this.extensionStatus.fileController?.process(this.prevFileName);
+                    return;
+                }
+
+                this.prevFileName = fileName;
+
                 //await??
                 this.extensionStatus.fileController?.process(fileName);
             }

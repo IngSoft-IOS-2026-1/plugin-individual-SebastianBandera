@@ -34,6 +34,8 @@ export class FileController {
         await this.executeMainFileExpressions(activeFile);
 
         this.extensionInterface.outputChannel.show();
+
+        this.extensionStatus.running = false;
     }
 
     private async executeMainFileExpressions(activeFile: string): Promise<void> {
