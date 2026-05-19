@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
-import { OutputChannel } from './vscode/OutputChannel';
-import { Disposable } from './vscode/Disposable';
+import { OutputChannel } from '../interface/OutputChannel';
+import { Disposable } from '../interface/Disposable';
 
 export class VsCodeOutputChannel implements OutputChannel, Disposable {
 

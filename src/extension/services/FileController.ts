@@ -3,8 +3,8 @@ import { spawn } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 
-import { ExtensionInterface } from "../status/ExtensionInterface";
-import { ExtensionStatus } from "../status/ExtensionStatus";
+import { ExtensionInterface } from "../../interface/ExtensionInterface";
+import { ExtensionStatus } from "../../interface/ExtensionStatus";
 
 export class FileController {
     private readonly extensionInterface: ExtensionInterface;

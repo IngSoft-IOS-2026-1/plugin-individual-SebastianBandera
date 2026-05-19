@@ -2,8 +2,8 @@ import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
 
 import * as path from 'path';
 
-import { ExtensionInterface } from "../status/ExtensionInterface";
-import { ExtensionStatus } from "../status/ExtensionStatus";
+import { ExtensionInterface } from "../../interface/ExtensionInterface";
+import { ExtensionStatus } from "../../interface/ExtensionStatus";
 
 export class ContainerService {
     

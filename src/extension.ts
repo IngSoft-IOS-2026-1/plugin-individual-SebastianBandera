@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
-import { ExtensionMain } from './services/ExtensionMain';
-import { VsCodeOutputChannel } from './delegates/VsCodeOutputChannel';
-import { VsCodeWindow } from './delegates/VsCodeWindow';
-import { ExtensionInterface } from './status/ExtensionInterface';
-import { VsCodeCommands } from './delegates/VsCommands';
+import { ExtensionMain } from './extension/services/ExtensionMain';
+import { VsCodeOutputChannel } from './vscode/VsCodeOutputChannel';
+import { VsCodeWindow } from './vscode/VsCodeWindow';
+import { ExtensionInterface } from './interface/ExtensionInterface';
+import { VsCodeCommands } from './vscode/VsCommands';
 
 //VSCode
 let vscodeOutput: vscode.OutputChannel;

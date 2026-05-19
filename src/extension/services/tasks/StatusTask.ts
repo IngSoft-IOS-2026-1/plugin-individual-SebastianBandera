@@ -1,6 +1,6 @@
 import { Task } from './Task';
 
-import { ExtensionStatus } from '../../status/ExtensionStatus';
+import { ExtensionStatus } from '../../../interface/ExtensionStatus';
 
 export class StatusTask implements Task {
 

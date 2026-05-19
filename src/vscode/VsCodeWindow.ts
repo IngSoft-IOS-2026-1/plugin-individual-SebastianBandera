@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { Window } from './vscode/Window';
+import { Window } from '../interface/Window';
 
 export class VsCodeWindow implements Window {
 

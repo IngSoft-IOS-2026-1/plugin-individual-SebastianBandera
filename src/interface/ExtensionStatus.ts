@@ -1,5 +1,5 @@
-import { ContainerService } from "../services/ContainerService";
-import { FileController } from "../services/FileController";
+import { ContainerService } from "../extension/services/ContainerService";
+import { FileController } from "../extension/services/FileController";
 
 export class ExtensionStatus {
 

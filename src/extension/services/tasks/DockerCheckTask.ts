@@ -3,9 +3,9 @@ import { exec } from 'child_process';
 import * as vscode from 'vscode';
 
 import { Task } from './Task';
-import { OutputChannel } from '../../delegates/vscode/OutputChannel';
-import { VsCodeWindow } from '../../delegates/VsCodeWindow';
-import { ExtensionInterface } from '../../status/ExtensionInterface';
+import { OutputChannel } from '../../../interface/OutputChannel';
+import { VsCodeWindow } from '../../../vscode/VsCodeWindow';
+import { ExtensionInterface } from '../../../interface/ExtensionInterface';
 
 export class DockerCheckTask implements Task {
 

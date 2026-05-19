@@ -1,6 +1,6 @@
 import { Task } from './Task';
 
-import { ContainerService } from '../../services/ContainerService';
+import { ContainerService } from '../ContainerService';
 
 export class MirandaContainerStartTask implements Task {
 

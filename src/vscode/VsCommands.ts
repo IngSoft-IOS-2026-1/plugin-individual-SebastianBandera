@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { Commands } from './vscode/Commands';
+import { Commands } from '../interface/Commands';
 
 export class VsCodeCommands implements Commands {
 

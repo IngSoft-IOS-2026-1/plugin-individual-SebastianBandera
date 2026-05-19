@@ -1,7 +1,7 @@
-import { OutputChannel } from "../delegates/vscode/OutputChannel";
-import { VsCodeWindow } from "../delegates/VsCodeWindow";
-import { ExtensionInterface } from "../status/ExtensionInterface";
-import { ExtensionStatus } from "../status/ExtensionStatus";
+import { OutputChannel } from "../../interface/OutputChannel";
+import { VsCodeWindow } from "../../vscode/VsCodeWindow";
+import { ExtensionInterface } from "../../interface/ExtensionInterface";
+import { ExtensionStatus } from "../../interface/ExtensionStatus";
 import { ContainerService } from "./ContainerService";
 import { FileController } from "./FileController";
 import { DockerCheckTask } from "./tasks/DockerCheckTask";
