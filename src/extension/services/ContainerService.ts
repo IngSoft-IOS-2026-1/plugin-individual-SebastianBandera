@@ -23,9 +23,7 @@ export class ContainerService {
     }
 
     public async startMirandaSession(): Promise<boolean> {
-
         if (this.mirandaProcess) {
-
             this.extensionInterface.outputChannel.appendLine(
                 'Miranda session already started.'
             );
@@ -74,7 +72,6 @@ export class ContainerService {
                 this.mirandaProcess.on(
                     'close',
                     (code) => {
-
                         this.extensionInterface.outputChannel.appendLine(
                             'Miranda session closed with code ' + code
                         );
@@ -86,7 +83,6 @@ export class ContainerService {
                 this.mirandaProcess.on(
                     'error',
                     (error) => {
-
                         this.extensionInterface.outputChannel.appendLine(
                             '[Error] Failed to start Miranda session.'
                         );
@@ -109,16 +105,15 @@ export class ContainerService {
     }
 
     public async executeMirandaExpression(expression: string): Promise<boolean> {
-        return this.sendCommand(expression);
+        return this.sendCommand(expression, 0, true);
     }
     
     public async loadScript(): Promise<boolean> {
-        return this.sendCommand('/f /app/code/script.m');
+        return this.sendCommand('/f /app/code/script.m', 1000, false);
     }
 
-    public async sendCommand(command: string): Promise<boolean> {
+    public async sendCommand(command: string, inactivityMs: number, resolveOnFirstData: boolean): Promise<boolean> {
         if (!this.mirandaProcess) {
-
             this.extensionInterface.outputChannel.appendLine(
                 'Miranda session not started.'
             );
@@ -128,15 +123,36 @@ export class ContainerService {
 
         return new Promise(
             (resolve) => {
-                const onData =
-                    (data: Buffer) => {
-                        this.mirandaProcess?.stdout.off(
-                            'data',
-                            onData
-                        );
+                let timer: NodeJS.Timeout | undefined;
 
-                        resolve(true);
-                    };
+                const finish = () => {
+                    if (timer) {
+                        clearTimeout(timer);
+                    }
+
+                    this.mirandaProcess?.stdout.off(
+                        'data',
+                        onData
+                    );
+
+                    resolve(true);
+                };
+                
+                const onData = (data: Buffer) => {
+                    if (resolveOnFirstData) {
+                        finish();
+                        return;
+                    }
+
+                    if (timer) {
+                        clearTimeout(timer);
+                    }
+
+                    timer = setTimeout(
+                        finish,
+                        inactivityMs
+                    );
+                };
 
                 this.mirandaProcess?.stdout.on(
                     'data',
@@ -150,6 +166,10 @@ export class ContainerService {
                 this.mirandaProcess?.stdin.write(
                     command + '\n'
                 );
+
+                if (!resolveOnFirstData) {
+                    timer = setTimeout(finish, inactivityMs);
+                }
             }
         );
     }

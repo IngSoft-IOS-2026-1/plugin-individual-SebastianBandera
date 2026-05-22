@@ -75,25 +75,22 @@ export class ExtensionMain {
                 this.extensionInterface.window.showWarning(msg);
                 this.extensionInterface.outputChannel.appendLine(msg);
                 this.extensionStatus.running = false;
+            } else if (!fileName) {
+                const msg: string = 'No active editor found.';
+                this.extensionInterface.window.showError(msg);
+                this.extensionInterface.outputChannel.appendLine(msg);
+                this.extensionStatus.running = false;
+                return;
+            } else if (!fileName.endsWith('main.mir') && !this.prevFileName) {
+                const msg: string = 'Active file is not a main.mir file.';
+                this.extensionInterface.window.showError(msg);
+                this.extensionInterface.outputChannel.appendLine(msg);
+                this.extensionStatus.running = false;
+                return;
+            } else if (!fileName.endsWith('main.mir') && this.prevFileName) {
+                this.extensionStatus.fileController?.process(this.prevFileName);
+                return;
             } else {
-                if (!fileName) {
-                    const msg: string = 'No active editor found.';
-                    this.extensionInterface.window.showError(msg);
-                    this.extensionInterface.outputChannel.appendLine(msg);
-                    this.extensionStatus.running = false;
-                    return;
-                }
-                if (!fileName.endsWith('.mir') && !this.prevFileName) {
-                    const msg: string = 'Active file is not a .mir file.';
-                    this.extensionInterface.window.showError(msg);
-                    this.extensionInterface.outputChannel.appendLine(msg);
-                    this.extensionStatus.running = false;
-                    return;
-                } else if (!fileName.endsWith('.mir') && this.prevFileName) {
-                    this.extensionStatus.fileController?.process(this.prevFileName);
-                    return;
-                }
-
                 this.prevFileName = fileName;
 
                 //await??
