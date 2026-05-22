@@ -2,10 +2,16 @@
   "name": "miranda-runner",
   "displayName": "Miranda runner",
   "description": "Miranda runner with Docker",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "publisher": "SebastianBandera",
   "engines": {
     "vscode": "^1.85.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "obs": "Private repository because this project is part of a university software engineering assignment.",
+    "url": "https://github.com/IngSoft-IOS-2026-1/plugin-individual-SebastianBandera.git"
   },
   "categories": [
     "Programming Languages"
