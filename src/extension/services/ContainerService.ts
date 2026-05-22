@@ -104,6 +104,23 @@ export class ContainerService {
         );
     }
 
+    public async resetMirandaSession(): Promise<void> {
+        if (!this.mirandaProcess) {
+            this.extensionInterface.outputChannel.appendLine(
+                'No Miranda session to reset.'
+            );
+
+            return;
+        }
+
+        this.extensionInterface.outputChannel.appendLine('Resetting Miranda session...');
+
+        this.mirandaProcess.kill();
+        this.mirandaProcess = null;
+
+        this.extensionInterface.outputChannel.appendLine('Miranda session reset.');
+    }
+
     public async executeMirandaExpression(expression: string): Promise<boolean> {
         return this.sendCommand(expression, 0, true);
     }

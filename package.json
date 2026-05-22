@@ -45,6 +45,11 @@
         "command": "miranda.run",
         "title": "Run Miranda",
         "icon": "$(play)"
+      },
+      {
+        "command": "miranda.reset",
+        "title": "Reset Miranda",
+        "icon": "$(stop)"
       }
     ],
     "keybindings": [
@@ -59,7 +64,12 @@
         {
           "command": "miranda.run",
           "when": "editorLangId == miranda",
-          "group": "navigation"
+          "group": "navigation@1"
+        },
+        {
+          "command": "miranda.reset",
+          "when": "editorLangId == miranda",
+          "group": "navigation@2"
         }
       ]
     }

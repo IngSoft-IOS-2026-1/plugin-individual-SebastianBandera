@@ -15,6 +15,7 @@ let sourceTGZ: string = "mira-2066-src.tgz";
 let imageBase: string = "miranda-base";
 
 const runCommand: string = "miranda.run";
+const resetCommand: string = "miranda.reset";
 
 export class ExtensionMain {
 
@@ -34,7 +35,7 @@ export class ExtensionMain {
 
         this.extensionInterface.outputChannel.appendLine('starting...');
 
-        this.registerCommand();
+        this.registerCommands();
 
         const result: boolean = await this.initTasks();
         if(result) {
@@ -51,8 +52,9 @@ export class ExtensionMain {
         this.extensionStatus.status = "";
     }
 
-    private registerCommand() {
+    private registerCommands() {
         this.extensionInterface.commands.registerCommand(runCommand, this.runCommandAction.bind(this));
+        this.extensionInterface.commands.registerCommand(resetCommand, this.resetCommandAction.bind(this));
     }
 
     private async runCommandAction(...args: any[]): Promise<void> {
@@ -97,6 +99,11 @@ export class ExtensionMain {
                 this.extensionStatus.fileController?.process(fileName);
             }
         }
+    }
+
+    private async resetCommandAction(...args: any[]): Promise<void> {
+        await this.extensionStatus.containerService?.resetMirandaSession();
+        this.extensionStatus.running = false;
     }
 
     private initExtensionStatus() {
