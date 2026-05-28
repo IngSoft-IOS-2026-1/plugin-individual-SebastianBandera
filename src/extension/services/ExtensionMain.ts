@@ -1,5 +1,3 @@
-import { OutputChannel } from "../../interface/OutputChannel";
-import { VsCodeWindow } from "../../vscode/VsCodeWindow";
 import { ExtensionInterface } from "../../interface/ExtensionInterface";
 import { ExtensionStatus } from "../../interface/ExtensionStatus";
 import { ContainerService } from "./ContainerService";

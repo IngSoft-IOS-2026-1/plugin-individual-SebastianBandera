@@ -1,6 +1,4 @@
-import * as vscode from 'vscode';
-
-export interface OutputChannel extends vscode.Disposable {
+export interface OutputChannel {
 
     readonly name: string;
 
