@@ -139,10 +139,7 @@ export class ExtensionMain {
 
     private getInitTask(): Task[] {
         if(!this.extensionStatus.containerService) {
-            const msg: string = "Miranda Runner. Failed to start in 'getInitTask'.";
-            this.extensionInterface.outputChannel.appendLine(msg);
-            this.extensionInterface.window.showError(msg);
-            return [new StatusTask(this.extensionStatus, (e)=>{e.ready=false; e.status="Error in 'getInitTask'"})]
+            return this.failInitTask();
         } else {
             return [
                 new StatusTask(this.extensionStatus, (e)=>{e.ready=false; e.status='Step: Checking docker'}),
@@ -155,6 +152,13 @@ export class ExtensionMain {
                 new MirandaContainerStartTask(this.extensionStatus.containerService),
             ];
         }
+    }
+
+    private failInitTask(): Task[] {
+        const msg: string = "Miranda Runner. Failed to start in 'getInitTask'.";
+        this.extensionInterface.outputChannel.appendLine(msg);
+        this.extensionInterface.window.showError(msg);
+        return [new StatusTask(this.extensionStatus, (e)=>{e.ready=false; e.status="Error in 'getInitTask'"})]
     }
     
     public async deactivate(): Promise<void> {
