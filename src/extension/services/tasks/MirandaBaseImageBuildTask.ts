@@ -1,8 +1,6 @@
 import * as path from 'path';
-import { spawn } from 'child_process';
+import { spawn, spawnSync  } from 'child_process';
 import { Task } from './Task';
-import { OutputChannel } from '../../../interface/OutputChannel';
-import { VsCodeWindow } from '../../../vscode/VsCodeWindow';
 import { ExtensionInterface } from '../../../interface/ExtensionInterface';
 import { ExtensionStatus } from '../../../interface/ExtensionStatus';
 
@@ -17,6 +15,30 @@ export class MirandaBaseImageBuildTask implements Task {
     }
 
     shouldRun(): boolean {
+        const result = spawnSync(
+            'docker',
+            [
+                'image',
+                'inspect',
+                this.extensionStatus.imageName
+            ],
+            {
+                stdio: 'ignore'
+            }
+        );
+
+        if (result.status === 0) {
+            this.extensionInterface.outputChannel.appendLine(
+                `Miranda Docker image already exists: ${this.extensionStatus.imageName}`
+            );
+
+            return false;
+        }
+
+        this.extensionInterface.outputChannel.appendLine(
+            `Miranda Docker image does not exist. It will be built: ${this.extensionStatus.imageName}`
+        );
+
         return true;
     }
 
