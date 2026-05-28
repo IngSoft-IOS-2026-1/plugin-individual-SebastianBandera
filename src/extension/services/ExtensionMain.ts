@@ -95,8 +95,7 @@ export class ExtensionMain {
             } else {
                 this.prevFileName = fileName;
 
-                //await??
-                this.extensionStatus.fileController?.process(fileName);
+                await this.extensionStatus.fileController?.process(fileName);
             }
         }
     }
