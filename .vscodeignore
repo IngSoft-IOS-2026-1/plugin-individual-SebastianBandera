@@ -1,0 +1,13 @@
+# Configs de desarrollo
+.vscode/**
+.git/**
+.gitignore
+.vscodeignore
+
+# Node modules
+node_modules/**
+
+video/
+showMirandaRunner.gif
+
+**/*.map
