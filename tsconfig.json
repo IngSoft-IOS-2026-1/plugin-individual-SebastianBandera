@@ -9,7 +9,8 @@
     "types": [
       "node"
     ],
-    "sourceMap": true,
+    "removeComments": true,
+    "sourceMap": false,
     "rootDir": "src",
     "strict": true
   },
