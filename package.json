@@ -11,8 +11,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "obs": "Private repository because this project is part of a university software engineering assignment. The source can be found within the extension.",
-    "url": "https://github.com/IngSoft-IOS-2026-1/plugin-individual-SebastianBandera.git"
+    "url": "https://github.com/SebastianBandera/miranda-runner"
   },
   "categories": [
     "Programming Languages"
