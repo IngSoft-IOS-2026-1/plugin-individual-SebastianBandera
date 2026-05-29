@@ -1,9 +1,10 @@
 {
   "name": "miranda-runner",
   "displayName": "Miranda runner",
-  "description": "Miranda runner with Docker",
+  "description": "Miranda Runner aims to provide an easy way to run Miranda code independently from the host machine configuration by using Docker.",
   "version": "1.0.0",
   "publisher": "SebastianBandera",
+  "icon": "resources/icon.png",
   "engines": {
     "vscode": "^1.85.0"
   },
