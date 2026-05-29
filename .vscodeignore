@@ -8,6 +8,5 @@
 node_modules/**
 
 video/
-showMirandaRunner.gif
 
 **/*.map
