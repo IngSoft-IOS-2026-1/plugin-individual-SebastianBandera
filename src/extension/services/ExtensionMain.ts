@@ -150,6 +150,8 @@ export class ExtensionMain {
                 
                 new StatusTask(this.extensionStatus, (e)=>{e.ready=false; e.status='Step: Starting temporary container for Miranda'}),
                 new MirandaContainerStartTask(this.extensionStatus.containerService),
+
+                new StatusTask(this.extensionStatus, (e)=>{e.ready=true; e.status=''})
             ];
         }
     }
