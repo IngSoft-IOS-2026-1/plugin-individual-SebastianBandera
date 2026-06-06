@@ -1,17 +1,17 @@
 {
   "name": "miranda-runner",
   "displayName": "Miranda runner",
-  "description": "Miranda runner with Docker",
+  "description": "Miranda Runner aims to provide an easy way to run Miranda code independently from the host machine configuration by using Docker.",
   "version": "1.0.0",
   "publisher": "SebastianBandera",
+  "icon": "resources/icon.png",
   "engines": {
     "vscode": "^1.85.0"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
-    "obs": "Private repository because this project is part of a university software engineering assignment. The source can be found within the extension.",
-    "url": "https://github.com/IngSoft-IOS-2026-1/plugin-individual-SebastianBandera.git"
+    "url": "https://github.com/SebastianBandera/miranda-runner"
   },
   "categories": [
     "Programming Languages"

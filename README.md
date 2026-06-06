@@ -25,7 +25,7 @@ When a `*.mir` file is opened, the extension is activated and adds a **Play** bu
 
 ## Demo
 
-![Miranda Runner demo](./showMirandaRunner.gif)
+<img src="https://github.com/SebastianBandera/miranda-runner/raw/main/resources/showMirandaRunner.gif" alt="Miranda Runner demo" width="800" />
 
 ## Problem Solved
 
